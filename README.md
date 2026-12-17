@@ -6,7 +6,7 @@ This repository is a [vcpkg git registry](https://learn.microsoft.com/vcpkg/user
 | --- | --- |
 | Port | `vcpkg-mrcal` |
 | Version | `0.1.0` port-version `1` |
-| Baseline commit | `7c4bbd2630307b3b4620fb3ec8dc575bdb9ab7f8` |
+| Baseline commit | `df794fa49d6f8779236e05107742c650d1531c92` |
 | Upstream project | [mrcal](https://mrcal.secretsauce.net/) |
 | Upstream source | [dkogan/mrcal](https://github.com/dkogan/mrcal) |
 | CMake package | `vcpkg-mrcal` |
@@ -50,7 +50,7 @@ Add the registry in `vcpkg-configuration.json`. Replace `YOUR_VCPKG_BASELINE` wi
     {
       "kind": "git",
       "repository": "https://github.com/visualbill/vcpkg-mrcal",
-      "baseline": "7c4bbd2630307b3b4620fb3ec8dc575bdb9ab7f8",
+      "baseline": "df794fa49d6f8779236e05107742c650d1531c92",
       "packages": ["vcpkg-mrcal"]
     }
   ]
