@@ -1,10 +1,12 @@
 {
   "name": "vcpkg-mrcal",
   "version": "0.1.0",
+  "port-version": 1,
   "description": "C++17 mrcal camera-modeling library, CLI, and bundled helpers",
   "homepage": "https://mrcal.secretsauce.net/",
-  "license": "Apache-2.0",
+  "license": "Apache-2.0 AND LGPL-2.1-or-later",
   "dependencies": [
+    "boost-polygon",
     "eigen3",
     "lapack",
     {
@@ -12,6 +14,7 @@
       "default-features": false,
       "features": [
         "calib3d",
+        "highgui",
         "jpeg",
         "png",
         "thread",
