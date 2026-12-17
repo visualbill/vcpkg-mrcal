@@ -1,0 +1,60 @@
+{
+  "name": "vcpkg-mrcal",
+  "version": "0.1.0",
+  "description": "C++17 mrcal camera-modeling library, CLI, and bundled helpers",
+  "homepage": "https://mrcal.secretsauce.net/",
+  "license": "Apache-2.0",
+  "dependencies": [
+    "eigen3",
+    "lapack",
+    {
+      "name": "opencv4",
+      "default-features": false,
+      "features": [
+        "calib3d",
+        "jpeg",
+        "png",
+        "thread",
+        "intrinsics"
+      ]
+    },
+    {
+      "name": "ceres",
+      "features": [
+        "lapack"
+      ]
+    },
+    {
+      "name": "re2c",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ],
+  "default-features": [
+    "cli"
+  ],
+  "features": {
+    "cli": {
+      "description": "Build the mrcal command-line tools"
+    },
+    "stereo": {
+      "description": "Link the optional libelas stereo matcher",
+      "dependencies": [
+        "libelas"
+      ]
+    },
+    "python": {
+      "description": "Build Python bindings and install the bundled Python helpers",
+      "dependencies": [
+        "pybind11"
+      ]
+    }
+  }
+}
