@@ -1,5 +1,41 @@
 set(SOURCE_PATH "C:/dev/Projects/mrcal")
 
+vcpkg_from_github(
+    OUT_SOURCE_PATH MRGINGHAM_SRC
+    REPO dkogan/mrgingham
+    REF 539f00c79177940658f5e3ee9fdeff2ff4a9e5ec
+    SHA512 5d239af741f9809ffefecc1a24c3336790198c8693ea41fe3c48366f775662b3d89bdc7cb98f7778c0cf87956e48feeb9d09a1a9c9050461a8e7624f5662f223
+    HEAD_REF master
+)
+
+file(COPY "${CMAKE_CURRENT_LIST_DIR}/mrgingham-CMakeLists.txt" DESTINATION "${MRGINGHAM_SRC}")
+file(RENAME "${MRGINGHAM_SRC}/mrgingham-CMakeLists.txt" "${MRGINGHAM_SRC}/CMakeLists.txt")
+file(COPY "${CMAKE_CURRENT_LIST_DIR}/msvc-attribute.h" DESTINATION "${MRGINGHAM_SRC}")
+
+vcpkg_replace_string("${MRGINGHAM_SRC}/find_grid.cc"
+[=[
+    int horizontal_rows[gridn];
+    int vertical_left, vertical_right;]=]
+[=[
+    std::vector<int> horizontal_rows(static_cast<std::size_t>(gridn));
+    int vertical_left, vertical_right;]=])
+vcpkg_replace_string("${MRGINGHAM_SRC}/find_grid.cc"
+[=[
+    unsigned int vertical_left_points [gridn];
+    unsigned int vertical_right_points[gridn];
+    get_candidate_points( vertical_left_points,  &sequence_candidates[vertical_left ], points, gridn );
+    get_candidate_points( vertical_right_points, &sequence_candidates[vertical_right], points, gridn );]=]
+[=[
+    std::vector<unsigned int> vertical_left_points(static_cast<std::size_t>(gridn));
+    std::vector<unsigned int> vertical_right_points(static_cast<std::size_t>(gridn));
+    get_candidate_points( vertical_left_points.data(),  &sequence_candidates[vertical_left ], points, gridn );
+    get_candidate_points( vertical_right_points.data(), &sequence_candidates[vertical_right], points, gridn );]=])
+
+vcpkg_cmake_configure(SOURCE_PATH "${MRGINGHAM_SRC}")
+vcpkg_cmake_install()
+vcpkg_cmake_config_fixup(PACKAGE_NAME mrgingham CONFIG_PATH share/mrgingham)
+
+
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
         cli MRCAL_BUILD_CLI

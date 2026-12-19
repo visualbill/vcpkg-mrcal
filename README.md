@@ -5,8 +5,8 @@ This repository is a [vcpkg git registry](https://learn.microsoft.com/vcpkg/user
 | | |
 | --- | --- |
 | Port | `vcpkg-mrcal` |
-| Version | `0.1.0` |
-| Baseline commit | `7c4bbd2630307b3b4620fb3ec8dc575bdb9ab7f8` |
+| Version | `0.1.0` port-version `1` |
+| Baseline commit | `df794fa49d6f8779236e05107742c650d1531c92` |
 | Upstream project | [mrcal](https://mrcal.secretsauce.net/) |
 | Upstream source | [dkogan/mrcal](https://github.com/dkogan/mrcal) |
 | CMake package | `vcpkg-mrcal` |
@@ -23,6 +23,8 @@ Cite the upstream project as Dima Kogan, “mrcal,” [https://mrcal.secretsauce
 ## This port
 
 `vcpkg-mrcal` is a C++17 library and command-line tools packaged for vcpkg. The numerical work lives in the `mrcal` library. The tools keep the upstream `mrcal-*` names and install under `tools/vcpkg-mrcal/`. `libdogleg` is replaced by the existing vcpkg Ceres port. The default feature is `cli`.
+
+This port also builds [mrgingham](https://github.com/dkogan/mrgingham) (commit `539f00c79177940658f5e3ee9fdeff2ff4a9e5ec`) and installs it as `mrgingham::mrgingham`, with public headers `mrgingham.hh` and `point.hh`. mrgingham finds chessboard corners in an image. It needs OpenCV and Boost.Polygon. On Windows the port builds the library only. The upstream `mrgingham` command-line tool uses POSIX `getopt`, `glob`, and pthreads, so that tool is built only when the target is not Windows. MSVC builds force-include a small header that defines `_USE_MATH_DEFINES`, turns GNU `__attribute__` into a no-op, and maps the debug-dump `chmod` mode bits onto the Microsoft C runtime. A variable-length array in `find_grid.cc` is replaced with `std::vector` so the file compiles as standard C++.
 
 | Feature | What it adds |
 | --- | --- |
@@ -48,7 +50,7 @@ Add the registry in `vcpkg-configuration.json`. Replace `YOUR_VCPKG_BASELINE` wi
     {
       "kind": "git",
       "repository": "https://github.com/visualbill/vcpkg-mrcal",
-      "baseline": "7c4bbd2630307b3b4620fb3ec8dc575bdb9ab7f8",
+      "baseline": "df794fa49d6f8779236e05107742c650d1531c92",
       "packages": ["vcpkg-mrcal"]
     }
   ]
@@ -66,6 +68,9 @@ A CMake consumer then uses:
 ```cmake
 find_package(vcpkg-mrcal CONFIG REQUIRED)
 target_link_libraries(your_target PRIVATE vcpkg-mrcal::mrcal)
+
+find_package(mrgingham CONFIG REQUIRED)
+target_link_libraries(your_target PRIVATE mrgingham::mrgingham)
 ```
 
 From a checkout of this registry, the same port can be installed as an overlay:
@@ -80,4 +85,4 @@ After a change to `ports/vcpkg-mrcal`, commit the port, record `git rev-parse HE
 
 ## License
 
-The port manifest records `Apache-2.0`. Upstream mrcal’s license and copyright are documented from [mrcal.secretsauce.net](https://mrcal.secretsauce.net/). The optional LIBELAS matcher is GPL-licensed and is selected only with the `stereo` feature.
+The port manifest records `Apache-2.0` for the mrcal sources. Upstream mrcal’s license and copyright are documented from [mrcal.secretsauce.net](https://mrcal.secretsauce.net/). mrgingham, which this port also installs, is LGPL-2.1-or-later. The optional LIBELAS matcher is GPL-licensed and is selected only with the `stereo` feature.

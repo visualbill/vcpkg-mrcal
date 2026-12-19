@@ -1,0 +1,57 @@
+cmake_minimum_required(VERSION 3.15)
+project(mrgingham VERSION 2.1 LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+include(GNUInstallDirs)
+
+find_package(OpenCV CONFIG REQUIRED)
+find_package(boost_polygon CONFIG REQUIRED)
+
+add_library(mrgingham
+    find_grid.cc
+    find_blobs.cc
+    find_chessboard_corners.cc
+    mrgingham.cc
+    ChESS.c)
+add_library(mrgingham::mrgingham ALIAS mrgingham)
+
+target_include_directories(mrgingham PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
+target_link_libraries(mrgingham PUBLIC ${OpenCV_LIBS} Boost::polygon)
+target_compile_definitions(mrgingham PRIVATE
+    CV_LOAD_IMAGE_GRAYSCALE=cv::IMREAD_GRAYSCALE)
+
+if(MSVC)
+    target_compile_options(mrgingham PRIVATE /FImsvc-attribute.h)
+    target_compile_definitions(mrgingham PRIVATE _CRT_SECURE_NO_WARNINGS)
+    set_target_properties(mrgingham PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+else()
+    target_compile_options(mrgingham PRIVATE -Wno-unused-function -Wno-unused-parameter)
+endif()
+
+install(TARGETS mrgingham
+    EXPORT mrginghamTargets
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES mrgingham.hh point.hh DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(EXPORT mrginghamTargets
+    NAMESPACE mrgingham::
+    DESTINATION share/mrgingham)
+
+if(NOT WIN32)
+    file(READ "${CMAKE_CURRENT_SOURCE_DIR}/mrgingham.usage" MRGINGHAM_USAGE)
+    string(REPLACE "\\" "\\\\" MRGINGHAM_USAGE "${MRGINGHAM_USAGE}")
+    string(REPLACE "\"" "\\\"" MRGINGHAM_USAGE "${MRGINGHAM_USAGE}")
+    string(REPLACE "\n" "\\n\"\n\"" MRGINGHAM_USAGE "${MRGINGHAM_USAGE}")
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/mrgingham.usage.h" "\"${MRGINGHAM_USAGE}\"\n")
+    add_executable(mrgingham-from-image mrgingham-from-image.cc)
+    target_link_libraries(mrgingham-from-image PRIVATE mrgingham)
+    target_include_directories(mrgingham-from-image PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+    set_target_properties(mrgingham-from-image PROPERTIES OUTPUT_NAME mrgingham)
+    install(TARGETS mrgingham-from-image RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()

@@ -3,3 +3,10 @@ Copyright (c) the vcpkg-mrcal contributors
 
 Licensed under the Apache License, Version 2.0.
 Upstream mrcal is at https://github.com/dkogan/mrcal
+
+mrgingham
+Copyright (c) 2017-2021 California Institute of Technology and Dima Kogan
+
+mrgingham is included in this port and is licensed under the GNU Lesser
+General Public License, version 2.1 or later.
+Upstream mrgingham is at https://github.com/dkogan/mrgingham
